@@ -1,1 +1,409 @@
-imdex
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101c30">
+<title>Iligan Transparency</title>
+
+<style>
+:root {
+  --bg:#f3f6fa;
+  --card:#ffffff;
+  --navy:#101c30;
+  --blue:#2563eb;
+  --green:#16a34a;
+  --muted:#718096;
+  --border:#e5eaf1;
+  --danger:#dc2626;
+}
+* { box-sizing:border-box; }
+body { margin:0; font-family:Arial,sans-serif; background:var(--bg); color:#172033; }
+button,input,textarea,select { font:inherit; }
+button { cursor:pointer; }
+header { background:var(--navy); color:white; padding:17px; position:sticky; top:0; z-index:10; }
+.header-inner { max-width:900px; margin:auto; display:flex; justify-content:space-between; align-items:center; }
+.brand { font-weight:bold; font-size:19px; }
+.brand span { color:#4ade80; }
+.container { max-width:900px; margin:auto; padding:18px 14px 100px; }
+.card { background:var(--card); padding:17px; border:1px solid var(--border); border-radius:15px; margin-bottom:14px; }
+h2 { font-size:21px; margin-top:8px; }
+h3 { font-size:16px; }
+p { line-height:1.5; }
+.muted { color:var(--muted); font-size:13px; }
+button.primary { background:var(--blue); color:white; border:0; padding:12px 16px; border-radius:9px; font-weight:bold; }
+button.secondary { background:#eaf0f8; color:#24344d; border:0; padding:10px 13px; border-radius:9px; }
+button.danger { background:#fee2e2; color:#991b1b; border:0; padding:10px; border-radius:8px; }
+button:disabled { opacity:.5; cursor:not-allowed; }
+input,textarea,select { width:100%; padding:12px; border:1px solid var(--border); border-radius:9px; margin:7px 0 12px; background:white; color:#172033; }
+textarea { min-height:100px; resize:vertical; }
+label { font-size:13px; font-weight:bold; }
+.nav { display:flex; gap:7px; overflow-x:auto; padding:10px 0 15px; }
+.nav button { white-space:nowrap; border:0; padding:11px 14px; border-radius:20px; background:white; color:#475569; }
+.nav button.active { background:var(--navy); color:white; }
+.page { display:none; }
+.page.active { display:block; }
+.hero { background:linear-gradient(135deg,#101c30,#1d4162); color:white; border-radius:17px; padding:23px; margin-bottom:17px; }
+.hero h2 { font-size:25px; }
+.grid { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; }
+.stat { background:#f5f8fc; border-radius:11px; padding:13px; }
+.stat strong { display:block; font-size:22px; margin-top:5px; }
+.post { border-bottom:1px solid var(--border); padding:14px 0; }
+.post:last-child { border:0; }
+.post-author { font-weight:bold; font-size:14px; }
+.post-content { white-space:pre-wrap; overflow-wrap:anywhere; }
+.tag { display:inline-block; background:#e9f1ff; color:#1d4ed8; border-radius:20px; padding:5px 9px; font-size:11px; margin:4px 0; }
+.status { display:inline-block; padding:5px 9px; border-radius:20px; background:#dcfce7; color:#166534; font-size:11px; }
+.row { display:flex; justify-content:space-between; align-items:center; gap:10px; }
+.empty { text-align:center; padding:30px 12px; color:var(--muted); }
+.bottom { position:fixed; bottom:0; left:0; right:0; z-index:15; background:white; border-top:1px solid var(--border); display:flex; justify-content:center; padding:9px 2px; }
+.bottom-inner { display:flex; max-width:900px; width:100%; justify-content:space-around; }
+.bottom button { border:0; background:none; color:#64748b; font-size:11px; padding:5px; }
+.bottom button.active { color:var(--blue); }
+.bottom .symbol { display:block; font-size:20px; margin-bottom:3px; }
+.message-list { height:300px; overflow-y:auto; background:#f7f9fc; border-radius:10px; padding:10px; margin:12px 0; }
+.message { background:white; border:1px solid var(--border); padding:10px; border-radius:10px; margin-bottom:8px; overflow-wrap:anywhere; }
+.message.mine { background:#eaf2ff; }
+.login-screen { max-width:420px; margin:65px auto; padding:20px; text-align:center; }
+footer { text-align:center; padding:20px; color:var(--muted); font-size:12px; }
+@media(max-width:480px) { .grid { grid-template-columns:1fr 1fr; } .container { padding-left:11px; padding-right:11px; } }
+</style>
+</head>
+<body>
+<header>
+ <div class="header-inner">
+  <div class="brand">ILIGAN <span>TRANSPARENCY</span></div>
+  <button class="secondary" id="logoutBtn" hidden>Logout</button>
+ </div>
+</header>
+
+<div id="loginScreen" class="login-screen">
+ <div class="card">
+  <h1>Welcome to Iligan</h1>
+  <p>Transparency starts with an informed community.</p>
+  <p class="muted">Discuss local concerns, monitor public projects and explore public information.</p>
+  <button class="primary" id="loginBtn" style="width:100%">Continue with Google</button>
+  <p id="loginError" class="muted"></p>
+ </div>
+</div>
+
+<main class="container" id="app" hidden>
+ <section class="hero">
+  <span class="tag">COMMUNITY PLATFORM</span>
+  <h2>Your City. Your Voice. Your Transparency.</h2>
+  <p>Connect with the community and monitor developments in Iligan City.</p>
+ </section>
+ <div class="row">
+  <div><strong id="welcomeName">Welcome!</strong><div class="muted" id="roleLabel">Community Member</div></div>
+  <button class="secondary" id="editProfile">Edit Profile</button>
+ </div>
+ <nav class="nav">
+  <button class="active" data-page="home">Home</button>
+  <button data-page="feed">Community</button>
+  <button data-page="groups">Groups</button>
+  <button data-page="projects">Projects</button>
+  <button data-page="funds">Public Funds</button>
+  <button data-page="admin" id="adminNav" hidden>Admin</button>
+ </nav>
+
+ <section class="page active" id="home">
+  <h2>Community Overview</h2>
+  <div class="grid">
+   <div class="stat"><span class="muted">Community Posts</span><strong id="postCount">0</strong></div>
+   <div class="stat"><span class="muted">Public Groups</span><strong id="groupCount">0</strong></div>
+   <div class="stat"><span class="muted">Projects</span><strong id="projectCount">0</strong></div>
+   <div class="stat"><span class="muted">Fund Records</span><strong id="fundCount">0</strong></div>
+  </div>
+  <div class="card" style="margin-top:15px"><h3>Community Guidelines</h3><p class="muted">Respect other users. Share credible information. Do not publish private information or unsupported accusations.</p></div>
+  <div class="card"><h3>About Iligan Transparency</h3><p>Our goal is to provide a space where citizens can participate in community discussions and access documented information about public projects and funds.</p><p class="muted">Community contributions are not automatically official government records.</p></div>
+ </section>
+
+ <section class="page" id="feed">
+  <h2>Community News Feed</h2>
+  <div class="card"><h3>Create a Post</h3><textarea id="postInput" maxlength="3000" placeholder="Share a community concern, update or discussion..."></textarea><div class="row"><span class="muted">Maximum 3,000 characters</span><button class="primary" id="publishPost">Publish</button></div></div>
+  <div class="card"><h3>Latest Discussions</h3><div id="postsList"><div class="empty">Loading community posts...</div></div></div>
+ </section>
+
+ <section class="page" id="groups">
+  <h2>Community Groups</h2><p class="muted">Join discussions about community issues and local developments.</p>
+  <div class="card"><h3>Create a Group</h3><input id="groupName" maxlength="60" placeholder="Group name"><input id="groupDescription" maxlength="300" placeholder="Group description"><select id="groupPrivacy"><option value="public">Public group</option><option value="private">Private group</option></select><button class="primary" id="createGroup">Create Group</button></div>
+  <div class="card"><h3>Available Groups</h3><div id="groupsList"><div class="empty">Loading groups...</div></div></div>
+  <div id="groupRoom"></div>
+ </section>
+
+ <section class="page" id="projects">
+  <h2>Government Project Tracker</h2><p class="muted">Explore public project information and documented progress.</p>
+  <div id="projectsList"><div class="empty">Loading projects...</div></div>
+ </section>
+
+ <section class="page" id="funds">
+  <h2>Public Funds Tracker</h2><p class="muted">Explore documented public financial information.</p>
+  <div class="card"><h3>Financial Records</h3><p class="muted">Only records with supporting sources should be published as verified information.</p><div id="fundsList"><div class="empty">Loading financial records...</div></div></div>
+ </section>
+
+ <section class="page" id="admin">
+  <h2>Administrator Dashboard</h2>
+  <div class="card"><span class="status">Administrator Access</span><h3>Manage Public Information</h3><p class="muted">Only authorized administrators can publish official project and fund records.</p></div>
+  <div class="card"><h3>Create Government Project</h3><label>Project name</label><input id="projectName" maxlength="150" placeholder="Example: Road Improvement Project"><label>Location</label><input id="projectLocation" maxlength="150" placeholder="Barangay / Iligan City"><label>Approved budget (PHP)</label><input id="projectBudget" type="number" min="0" step="0.01"><label>Project status</label><select id="projectStatus"><option>Proposed</option><option>Ongoing</option><option>Delayed</option><option>Completed</option></select><label>Official source URL</label><input id="projectSource" type="url" placeholder="https://..."><button class="primary" id="addProject">Publish Project</button></div>
+  <div class="card"><h3>Add Public Fund Record</h3><label>Project ID</label><input id="fundProjectId" placeholder="Copy the project ID"><label>Expense category</label><input id="fundCategory" maxlength="100" placeholder="Example: Construction materials"><label>Amount (PHP)</label><input id="fundAmount" type="number" min="0" step="0.01"><label>Supporting source URL</label><input id="fundSource" type="url" placeholder="https://..."><button class="primary" id="addFund">Publish Financial Record</button></div>
+  <div class="card"><h3>Administrator Notes</h3><p class="muted">Publishing a record does not automatically make it officially verified. Check source documents before marking information as verified.</p></div>
+ </section>
+</main>
+
+<div class="bottom" id="bottomNav" hidden><div class="bottom-inner">
+ <button class="active" data-page="home"><span class="symbol">⌂</span>Home</button>
+ <button data-page="feed"><span class="symbol">◉</span>Community</button>
+ <button data-page="groups"><span class="symbol">◎</span>Groups</button>
+ <button data-page="projects"><span class="symbol">▤</span>Projects</button>
+ <button data-page="funds"><span class="symbol">₱</span>Funds</button>
+</div></div>
+<footer>Iligan Transparency · Community Information Platform</footer>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
+import { getAuth, GoogleAuthProvider, signInWithRedirect, getRedirectResult, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+import { getFirestore, collection, doc, setDoc, getDoc, addDoc, updateDoc, arrayUnion, query, orderBy, limit, where, onSnapshot, serverTimestamp, deleteDoc } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+
+const firebaseConfig = {
+ apiKey: "AIzaSyAYhdlmKXtYSfBAPNUkZm0rpa6Ie4JxtMU",
+ authDomain: "iligan-transparency.firebaseapp.com",
+ projectId: "iligan-transparency",
+ storageBucket: "iligan-transparency.firebasestorage.app",
+ messagingSenderId: "984303331018",
+ appId: "1:984303331018:web:2415894243fb1958257633"
+};
+
+const firebaseApp = initializeApp(firebaseConfig);
+const auth = getAuth(firebaseApp);
+const db = getFirestore(firebaseApp);
+const provider = new GoogleAuthProvider();
+provider.setCustomParameters({prompt:"select_account"});
+
+let currentUser = null, currentProfile = null, isAdmin = false, activeGroup = null, stopMessages = null;
+let stops = [], postsData = [], groupsData = [], projectsData = [], fundsData = [];
+const $ = id => document.getElementById(id);
+
+function safeText(value) {
+ return String(value ?? "").replace(/[&<>"']/g, char => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
+}
+function showError(error) { console.error(error); alert(error.message || "Something went wrong. Please try again."); }
+function cleanListeners() {
+ stops.forEach(stop => stop()); stops = [];
+ if(stopMessages) { stopMessages(); stopMessages = null; }
+}
+function navigate(page) {
+ if(page === "admin" && !isAdmin) { alert("Administrator access required."); page = "home"; }
+ document.querySelectorAll(".page").forEach(el => el.classList.toggle("active",el.id === page));
+ document.querySelectorAll("[data-page]").forEach(el => el.classList.toggle("active",el.dataset.page === page));
+ if(page !== "groups") closeGroupRoom();
+}
+document.querySelectorAll("[data-page]").forEach(button => button.addEventListener("click",() => navigate(button.dataset.page)));
+
+$("loginBtn").addEventListener("click",async () => {
+ try { await signInWithRedirect(auth,provider); } catch(error) { $("loginError").textContent = error.message; }
+});
+$("logoutBtn").addEventListener("click",async () => {
+ try { await signOut(auth); cleanListeners(); } catch(error) { showError(error); }
+});
+
+async function initializeProfile(user) {
+ const ref = doc(db,"users",user.uid);
+ const snap = await getDoc(ref);
+ if(!snap.exists()) {
+  const nickname = "IliganCitizen" + Math.floor(1000 + Math.random() * 9000);
+  await setDoc(ref,{uid:user.uid,displayName:nickname,role:"user",createdAt:serverTimestamp()});
+ }
+ const updated = await getDoc(ref);
+ currentProfile = updated.data();
+ isAdmin = currentProfile.role === "admin";
+ $("welcomeName").textContent = "Welcome, " + currentProfile.displayName;
+ $("roleLabel").textContent = isAdmin ? "Administrator" : "Community Member";
+ $("adminNav").hidden = !isAdmin;
+}
+$("editProfile").addEventListener("click",async () => {
+ if(!currentUser) return;
+ const name = prompt("Choose your public anonymous display name:",currentProfile.displayName);
+ if(!name || !name.trim()) return;
+ const displayName = name.trim().slice(0,30);
+ try {
+  await updateDoc(doc(db,"users",currentUser.uid),{displayName});
+  currentProfile.displayName = displayName;
+  $("welcomeName").textContent = "Welcome, " + displayName;
+ } catch(error) { showError(error); }
+});
+
+function listenTo(collectionName,callback,queryBuilder) {
+ const ref = collection(db,collectionName);
+ const q = queryBuilder ? queryBuilder(ref) : ref;
+ const stop = onSnapshot(q,snapshot => callback(snapshot.docs.map(item => ({id:item.id,...item.data()}))),error => {
+  console.error(collectionName,error);
+  alert("Unable to load " + collectionName + ". Check Firestore rules.");
+ });
+ stops.push(stop);
+}
+function formatDate(timestamp) {
+ if(!timestamp || !timestamp.toDate) return "Just now";
+ return timestamp.toDate().toLocaleString();
+}
+
+function renderPosts() {
+ $("postCount").textContent = postsData.length;
+ $("postsList").innerHTML = "";
+ if(postsData.length === 0) { $("postsList").innerHTML = '<div class="empty">No posts yet. Start a discussion!</div>'; return; }
+ postsData.forEach(post => {
+  const item = document.createElement("div"); item.className = "post";
+  item.innerHTML = `<div class="row"><span class="post-author">${safeText(post.displayName)}</span><span class="muted">${safeText(formatDate(post.createdAt))}</span></div><p class="post-content">${safeText(post.content)}</p><span class="tag">Community post</span>${post.authorUid === currentUser.uid ? '<button class="danger delete-post">Delete my post</button>' : ''}`;
+  const deleteButton = item.querySelector(".delete-post");
+  if(deleteButton) deleteButton.addEventListener("click",async () => {
+   if(!confirm("Delete this post?")) return;
+   try { await deleteDoc(doc(db,"posts",post.id)); } catch(error) { showError(error); }
+  });
+  $("postsList").appendChild(item);
+ });
+}
+$("publishPost").addEventListener("click",async () => {
+ const content = $("postInput").value.trim();
+ if(!content) { alert("Please write something first."); return; }
+ if(content.length > 3000) return;
+ try {
+  $("publishPost").disabled = true;
+  await addDoc(collection(db,"posts"),{authorUid:currentUser.uid,displayName:currentProfile.displayName,content,createdAt:serverTimestamp()});
+  $("postInput").value = "";
+ } catch(error) { showError(error); } finally { $("publishPost").disabled = false; }
+});
+
+function renderGroups() {
+ $("groupCount").textContent = groupsData.length; $("groupsList").innerHTML = "";
+ if(!groupsData.length) { $("groupsList").innerHTML = '<div class="empty">No public groups available yet.</div>'; return; }
+ groupsData.forEach(group => {
+  const member = (group.memberUids || []).includes(currentUser.uid);
+  const item = document.createElement("div"); item.className = "post";
+  item.innerHTML = `<h3>${safeText(group.name)}</h3><p class="muted">${safeText(group.description)}</p><span class="tag">${safeText(group.privacy)}</span><p class="muted">${(group.memberUids || []).length} members</p><button class="primary">${member ? "Open Group" : group.privacy === "public" ? "Join Group" : "Private Group"}</button>`;
+  item.querySelector("button").addEventListener("click",async () => {
+   if(member) openGroup(group);
+   else if(group.privacy === "public") {
+    try {
+     await updateDoc(doc(db,"groups",group.id),{memberUids:arrayUnion(currentUser.uid)});
+     openGroup({...group,memberUids:[...(group.memberUids || []),currentUser.uid]});
+    } catch(error) { showError(error); }
+   } else alert("This is a private group. Ask its administrator to add you.");
+  });
+  $("groupsList").appendChild(item);
+ });
+}
+$("createGroup").addEventListener("click",async () => {
+ const name = $("groupName").value.trim(), description = $("groupDescription").value.trim(), privacy = $("groupPrivacy").value;
+ if(!name) { alert("Enter a group name."); return; }
+ try {
+  const result = await addDoc(collection(db,"groups"),{name,description,privacy,ownerUid:currentUser.uid,memberUids:[currentUser.uid],createdAt:serverTimestamp()});
+  $("groupName").value = ""; $("groupDescription").value = "";
+  openGroup({id:result.id,name,description,privacy,ownerUid:currentUser.uid,memberUids:[currentUser.uid]});
+ } catch(error) { showError(error); }
+});
+function closeGroupRoom() {
+ if(stopMessages) { stopMessages(); stopMessages = null; }
+ activeGroup = null; $("groupRoom").innerHTML = "";
+}
+function openGroup(group) {
+ if(stopMessages) stopMessages();
+ activeGroup = group;
+ $("groupRoom").innerHTML = `<div class="card"><h3>${safeText(group.name)}</h3><p class="muted">${safeText(group.description)}</p><div class="message-list" id="messageList">Loading messages...</div><textarea id="messageInput" maxlength="1500" placeholder="Write a group message..."></textarea><button class="primary" id="sendMessage">Send Message</button><button class="secondary" id="backGroups">Back to Groups</button></div>`;
+ $("backGroups").onclick = closeGroupRoom;
+ const messagesQuery = query(collection(db,"groups",group.id,"messages"),orderBy("createdAt","asc"),limit(100));
+ stopMessages = onSnapshot(messagesQuery,snapshot => {
+  const list = $("messageList"); if(!list) return; list.innerHTML = "";
+  snapshot.docs.forEach(messageDoc => {
+   const message = messageDoc.data(), item = document.createElement("div");
+   item.className = "message" + (message.senderUid === currentUser.uid ? " mine" : "");
+   item.innerHTML = `<strong>${safeText(message.displayName)}</strong><p>${safeText(message.content)}</p><span class="muted">${safeText(formatDate(message.createdAt))}</span>`;
+   list.appendChild(item);
+  });
+  list.scrollTop = list.scrollHeight;
+ },error => { console.error(error); alert("Unable to load group messages."); });
+ $("sendMessage").onclick = async () => {
+  const input = $("messageInput"), content = input.value.trim();
+  if(!content || content.length > 1500) return;
+  try {
+   $("sendMessage").disabled = true;
+   await addDoc(collection(db,"groups",group.id,"messages"),{senderUid:currentUser.uid,displayName:currentProfile.displayName,content,createdAt:serverTimestamp()});
+   input.value = "";
+  } catch(error) { showError(error); } finally { $("sendMessage").disabled = false; }
+ };
+}
+
+function renderProjects() {
+ $("projectCount").textContent = projectsData.length; $("projectsList").innerHTML = "";
+ if(!projectsData.length) { $("projectsList").innerHTML = '<div class="empty">No projects published yet.</div>'; return; }
+ projectsData.forEach(project => {
+  const item = document.createElement("div"); item.className = "card";
+  const sourceLink = validURL(project.sourceURL) ? `<a target="_blank" rel="noopener noreferrer" href="${safeText(project.sourceURL)}">View source document</a>` : "Not provided";
+  item.innerHTML = `<span class="status">${safeText(project.status)}</span><h3>${safeText(project.name)}</h3><p class="muted">Location: ${safeText(project.location)}</p><h3>₱${Number(project.budget || 0).toLocaleString("en-PH")}</h3><p class="muted">Approved budget as recorded in the published source.</p><p class="muted">Project ID: ${safeText(project.id)}</p><p class="muted">Source: ${sourceLink}</p>`;
+  $("projectsList").appendChild(item);
+ });
+}
+$("addProject").addEventListener("click",async () => {
+ if(!isAdmin) return alert("Administrator only.");
+ const name = $("projectName").value.trim(), location = $("projectLocation").value.trim(), budget = Number($("projectBudget").value), status = $("projectStatus").value, sourceURL = $("projectSource").value.trim();
+ if(!name || !location || $("projectBudget").value === "" || !Number.isFinite(budget) || budget < 0) { alert("Enter valid project information."); return; }
+ if(sourceURL && !validURL(sourceURL)) { alert("Enter a valid source URL."); return; }
+ try {
+  const ref = await addDoc(collection(db,"projects"),{name,location,budget,status,sourceURL,createdBy:currentUser.uid,createdAt:serverTimestamp()});
+  alert("Project published. Project ID: " + ref.id);
+  $("projectName").value = ""; $("projectLocation").value = ""; $("projectBudget").value = ""; $("projectSource").value = "";
+ } catch(error) { showError(error); }
+});
+
+function renderFunds() {
+ $("fundCount").textContent = fundsData.length; $("fundsList").innerHTML = "";
+ if(!fundsData.length) { $("fundsList").innerHTML = '<div class="empty">No financial records published yet.</div>'; return; }
+ fundsData.forEach(fund => {
+  const item = document.createElement("div"); item.className = "post";
+  const sourceLink = validURL(fund.sourceURL) ? `<a href="${safeText(fund.sourceURL)}" target="_blank" rel="noopener noreferrer">View source</a>` : '<span class="muted">No valid source attached</span>';
+  item.innerHTML = `<strong>${safeText(fund.category)}</strong><h3>₱${Number(fund.amount).toLocaleString("en-PH")}</h3><p class="muted">Project: ${safeText(fund.projectId)}</p><p class="muted">Documentation status: ${safeText(fund.verificationStatus || "Unverified")}</p>${sourceLink}`;
+  $("fundsList").appendChild(item);
+ });
+}
+function validURL(value) {
+ try { const url = new URL(value); return url.protocol === "https:" || url.protocol === "http:"; } catch { return false; }
+}
+$("addFund").addEventListener("click",async () => {
+ if(!isAdmin) return alert("Administrator only.");
+ const projectId = $("fundProjectId").value.trim(), category = $("fundCategory").value.trim(), amount = Number($("fundAmount").value), sourceURL = $("fundSource").value.trim();
+ if(!projectId || !category || $("fundAmount").value === "" || !Number.isFinite(amount) || amount < 0) { alert("Enter valid financial information."); return; }
+ if(sourceURL && !validURL(sourceURL)) { alert("Enter a valid source URL."); return; }
+ try {
+  await addDoc(collection(db,"funds"),{projectId,category,amount,sourceURL,verificationStatus:"Unverified",createdBy:currentUser.uid,createdAt:serverTimestamp()});
+  alert("Financial record published.");
+  $("fundProjectId").value = ""; $("fundCategory").value = ""; $("fundAmount").value = ""; $("fundSource").value = "";
+ } catch(error) { showError(error); }
+});
+
+function startListeners() {
+ cleanListeners();
+ listenTo("posts",data => { postsData = data; renderPosts(); },ref => query(ref,orderBy("createdAt","desc"),limit(100)));
+ // Firestore rules are not filters. Query only public groups here; private-group discovery needs a separate membership query.
+ listenTo("groups",data => { groupsData = data; renderGroups(); },ref => query(ref,where("privacy","==","public")));
+ listenTo("projects",data => { projectsData = data; renderProjects(); });
+ listenTo("funds",data => { fundsData = data; renderFunds(); });
+}
+
+getRedirectResult(auth).catch(error => { $("loginError").textContent = error.message; console.error(error); });
+onAuthStateChanged(auth,async user => {
+ cleanListeners(); currentUser = user;
+ if(!user) {
+  $("loginScreen").hidden = false; $("app").hidden = true; $("bottomNav").hidden = true; $("logoutBtn").hidden = true;
+  return;
+ }
+ try {
+  await initializeProfile(user);
+  $("loginScreen").hidden = true; $("app").hidden = false; $("bottomNav").hidden = false; $("logoutBtn").hidden = false;
+  startListeners();
+ } catch(error) {
+  console.error(error);
+  alert("Could not load your profile. Check Firestore rules and internet connection.");
+  await signOut(auth);
+ }
+});
+</script>
+</body>
+</html>
